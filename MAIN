@@ -1,0 +1,319 @@
+import csv
+from collections import deque
+
+FILE = "library.csv"
+
+# =========================
+# STACK & QUEUE
+# =========================
+hapus_stack = []      # Stack
+antrian = deque()     # Queue
+
+# =========================
+# CSV
+# =========================
+def inisialisasi_file():
+    try:
+        with open(FILE, "x", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow(["id", "judul", "penulis", "tahun"])
+    except FileExistsError:
+        pass
+
+
+def baca_data():
+    data = []
+
+    try:
+        with open(FILE, "r", newline="", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                data.append(row)
+
+    except FileNotFoundError:
+        pass
+
+    return data
+
+
+def simpan_data(data):
+    with open(FILE, "w", newline="", encoding="utf-8") as file:
+        fieldnames = ["id", "judul", "penulis", "tahun"]
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=fieldnames
+        )
+
+        writer.writeheader()
+        writer.writerows(data)
+
+# =========================
+# CREATE
+# =========================
+def tambah_buku():
+    data = baca_data()
+
+    id_buku = input("ID Buku     : ")
+
+    # Validasi ID
+    for buku in data:
+        if buku["id"] == id_buku:
+            print("❌ ID sudah digunakan!")
+            return
+
+    buku_baru = {
+        "id": id_buku,
+        "judul": input("Judul       : "),
+        "penulis": input("Penulis     : "),
+        "tahun": input("Tahun       : ")
+    }
+
+    data.append(buku_baru)
+
+    simpan_data(data)
+
+    print("✅ Buku berhasil ditambahkan.")
+
+# =========================
+# READ
+# =========================
+def tampilkan_buku():
+    data = baca_data()
+
+    if not data:
+        print("Data buku kosong.")
+        return
+
+    print("\n=== DAFTAR BUKU ===")
+    print("-" * 60)
+
+    for buku in data:
+        print(
+            f"{buku['id']} | "
+            f"{buku['judul']} | "
+            f"{buku['penulis']} | "
+            f"{buku['tahun']}"
+        )
+
+# =========================
+# UPDATE
+# =========================
+def update_buku():
+    data = baca_data()
+
+    id_buku = input("Masukkan ID Buku : ")
+
+    for buku in data:
+
+        if buku["id"] == id_buku:
+
+            print("\nData ditemukan")
+
+            buku["judul"] = input("Judul Baru   : ")
+            buku["penulis"] = input("Penulis Baru : ")
+            buku["tahun"] = input("Tahun Baru   : ")
+
+            simpan_data(data)
+
+            print("✅ Data berhasil diupdate.")
+            return
+
+    print("❌ Data tidak ditemukan.")
+
+# =========================
+# DELETE (STACK)
+# =========================
+def hapus_buku():
+    data = baca_data()
+
+    id_buku = input("Masukkan ID Buku : ")
+
+    for buku in data:
+
+        if buku["id"] == id_buku:
+
+            # PUSH ke STACK
+            hapus_stack.append(buku)
+
+            data.remove(buku)
+
+            simpan_data(data)
+
+            print("✅ Buku berhasil dihapus.")
+            return
+
+    print("❌ Buku tidak ditemukan.")
+
+# =========================
+# SEARCHING (HASH MAP)
+# =========================
+def cari_buku():
+
+    data = baca_data()
+
+    # HASH MAP
+    buku_map = {}
+
+    for buku in data:
+        buku_map[buku["id"]] = buku
+
+    keyword = input("Masukkan ID Buku : ")
+
+    if keyword in buku_map:
+
+        buku = buku_map[keyword]
+
+        print("\n=== DATA DITEMUKAN ===")
+        print("ID      :", buku["id"])
+        print("Judul   :", buku["judul"])
+        print("Penulis :", buku["penulis"])
+        print("Tahun   :", buku["tahun"])
+
+    else:
+        print("❌ Buku tidak ditemukan.")
+
+# =========================
+# SORTING
+# =========================
+def urutkan_buku():
+
+    data = baca_data()
+
+    if not data:
+        print("Data kosong.")
+        return
+
+    print("\n1. Urutkan Judul")
+    print("2. Urutkan Tahun")
+
+    pilih = input("Pilih : ")
+
+    if pilih == "1":
+        data.sort(key=lambda x: x["judul"])
+
+    elif pilih == "2":
+        data.sort(key=lambda x: int(x["tahun"]))
+
+    else:
+        print("Pilihan tidak valid.")
+        return
+
+    print("\n=== HASIL SORTING ===")
+
+    for buku in data:
+        print(
+            f"{buku['id']} | "
+            f"{buku['judul']} | "
+            f"{buku['penulis']} | "
+            f"{buku['tahun']}"
+        )
+
+# =========================
+# QUEUE
+# =========================
+def tambah_antrian():
+
+    nama = input("Nama Peminjam : ")
+
+    # ENQUEUE
+    antrian.append(nama)
+
+    print("✅ Masuk antrian.")
+
+
+def layani_antrian():
+
+    if not antrian:
+        print("Antrian kosong.")
+        return
+
+    # DEQUEUE
+    nama = antrian.popleft()
+
+    print("Dilayani :", nama)
+
+# =========================
+# STACK HISTORY
+# =========================
+def lihat_riwayat_hapus():
+
+    if not hapus_stack:
+        print("Belum ada riwayat.")
+        return
+
+    print("\n=== RIWAYAT HAPUS ===")
+
+    for buku in reversed(hapus_stack):
+        print(
+            f"{buku['id']} | "
+            f"{buku['judul']} | "
+            f"{buku['penulis']} | "
+            f"{buku['tahun']}"
+        )
+
+# =========================
+# MENU
+# =========================
+def menu():
+
+    inisialisasi_file()
+
+    while True:
+
+        print("""
+===== SISTEM PERPUSTAKAAN =====
+
+1. Tambah Buku
+2. Lihat Buku
+3. Update Buku
+4. Hapus Buku
+5. Cari Buku
+6. Urutkan Buku
+7. Tambah Antrian
+8. Layani Antrian
+9. Riwayat Hapus
+0. Keluar
+
+==============================
+""")
+
+        pilih = input("Pilih Menu : ")
+
+        if pilih == "1":
+            tambah_buku()
+
+        elif pilih == "2":
+            tampilkan_buku()
+
+        elif pilih == "3":
+            update_buku()
+
+        elif pilih == "4":
+            hapus_buku()
+
+        elif pilih == "5":
+            cari_buku()
+
+        elif pilih == "6":
+            urutkan_buku()
+
+        elif pilih == "7":
+            tambah_antrian()
+
+        elif pilih == "8":
+            layani_antrian()
+
+        elif pilih == "9":
+            lihat_riwayat_hapus()
+
+        elif pilih == "0":
+            print("Terima kasih.")
+            break
+
+        else:
+            print("❌ Menu tidak tersedia.")
+
+
+menu()
